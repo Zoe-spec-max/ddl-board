@@ -2,6 +2,10 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"main": ".open-next/worker.js",
 	"name": "ddl-board",
+	// 自定义域名：部署时 Cloudflare 自动建 DNS 记录和证书（workers.dev 国内打不开）
+	"routes": [
+		{ "pattern": "ddl.zoespecmax.top", "custom_domain": true }
+	],
 	"compatibility_date": "2026-12-14",
 	"compatibility_flags": [
 		"nodejs_compat",
