@@ -163,3 +163,28 @@ END:VCALENDAR
 ```sql
 CREATE INDEX idx_ddls_board_due ON ddls(board_id, due_at);
 ```
+
+## 本地自测
+
+在 api 工作树的实际目录中运行（Windows 下请避开目录联接，以免 Turbopack 拼错路径），先执行 `npx wrangler d1 migrations apply ddl-board --local`，再运行 `npm run dev`。另开 PowerShell 7 窗口，按终端显示的端口调整下方地址。示例中的 `$board.editCode` 代指本次创建返回的编辑码，不要把实际值写进文档或日志。
+
+```powershell
+$base = 'http://localhost:3000/api/boards'
+$json = 'Content-Type: application/json'
+$board = curl.exe -sS -H $json -d '{"name":"示例班级"}' "$base" | ConvertFrom-Json
+$url = "$base/$($board.id)"
+$auth = "X-Edit-Code: $($board.editCode)"
+curl.exe -i -X POST -H $auth "$url/verify"  # 204
+curl.exe -i -X POST -H 'X-Edit-Code: <wrong-code>' "$url/verify"  # 401
+
+$bad = '{"course":"数学","content":"习题","dueAt":"2026-12-20T23:59:00"}'
+curl.exe -i -H $auth -H $json -d $bad "$url/ddls"  # 400
+$data = '{"course":"数学","content":"习题","dueAt":"2026-12-20T15:59:00+00:00"}'
+$ddl = curl.exe -sS -H $auth -H $json -d $data "$url/ddls" | ConvertFrom-Json
+$item = "$url/ddls/$($ddl.id)"
+curl.exe -i "$url"  # 200，截止时间应为 2026-12-20T23:59:00+08:00
+curl.exe -i -X PATCH -H $auth -H $json -d '{"content":"第三章习题"}' "$item"  # 200
+curl.exe -i -X DELETE -H $auth "$item"  # 204
+curl.exe -i "$url"  # 200，ddls 应为空数组
+Remove-Variable auth, board
+```
