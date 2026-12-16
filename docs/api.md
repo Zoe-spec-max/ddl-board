@@ -19,7 +19,7 @@
 
 | 字段 | 校验规则 |
 | --- | --- |
-| 路径中的 `id`、`ddlId` | 分别为看板编号和 DDL 编号。非空、区分大小写，只含英文字母、数字、下划线或短横线。由服务端生成，客户端原样使用 |
+| 路径中的 `id`、`ddlId` | 分别为看板编号和 DDL 编号。长度均为 1–64 个字符、区分大小写，只含英文字母、数字、下划线或短横线。由服务端生成，客户端原样使用 |
 | `name`、`course` | 字符串，去除首尾空白后各为 1–40 个 Unicode 码点 |
 | `content` | 字符串，去除首尾空白后为 1–200 个 Unicode 码点 |
 | `dueAt` | 字符串，格式为 `YYYY-MM-DDTHH:mm:ss±HH:mm`，日期、时间及偏移必须有效。零偏移写作 `+00:00`。缺少数字偏移、只写日期、使用 Z 或不存在的日期均返回 400。允许今天到期和已过期的时间 |
@@ -154,6 +154,26 @@ END:VCALENDAR
 
 错误为 400 INVALID_INPUT（编号格式错误）、404 BOARD_NOT_FOUND，均返回 JSON。
 
+## 8. 删除看板
+
+**DELETE /api/boards/{id}** · 需要请求头 `X-Edit-Code`，无请求体。编号须符合通用规则。第一版持有编辑码即可删除看板，面向全班开放前再引入单独的管理码。
+
+**204 No Content**，响应体为空。服务端验码后通过一次 D1 批处理先删除该看板的所有 DDL，再删除看板。任一步失败都会回滚。**删除成功后不可恢复**，其他看板不受影响。
+
+| HTTP | error.code | 原因 |
+| --- | --- | --- |
+| 400 | INVALID_INPUT | 编号格式错误或超过 64 个字符 |
+| 401 | INVALID_EDIT_CODE | 编辑码缺失或无效 |
+| 404 | BOARD_NOT_FOUND | 看板不存在或已删除 |
+
+删除后，`GET /api/boards/{id}` 和重复删除均返回 404。第 7 节日历接口上线后，`GET /api/boards/{id}/calendar.ics` 也须对已删除的看板返回 404。
+
+仅对本地临时看板运行，替换下列占位符。
+
+```powershell
+curl.exe -i -X DELETE -H "X-Edit-Code: <编辑码>" "http://localhost:3000/api/boards/<看板编号>"
+```
+
 ## D1 存储约定（仅设计）
 
 - `boards` 使用 `id TEXT PRIMARY KEY`（随机约 10 位，URL 安全）、`name TEXT`、`edit_code_hash TEXT`、`created_at TEXT`。
@@ -186,5 +206,12 @@ curl.exe -i "$url"  # 200，截止时间应为 2026-12-20T23:59:00+08:00
 curl.exe -i -X PATCH -H $auth -H $json -d '{"content":"第三章习题"}' "$item"  # 200
 curl.exe -i -X DELETE -H $auth "$item"  # 204
 curl.exe -i "$url"  # 200，ddls 应为空数组
+# 重新添加一条 DDL，验证非空看板也能删除。仅使用本轮新建的本地看板。
+curl.exe -i -H $auth -H $json -d $data "$url/ddls"  # 201
+curl.exe -i -X DELETE -H 'X-Edit-Code: <wrong-code>' "$url"  # 401
+curl.exe -i "$url"  # 200，条目仍在
+curl.exe -i -X DELETE -H $auth "$url"  # 204，不可恢复
+curl.exe -i "$url"  # 404
+curl.exe -i -X DELETE -H $auth "$url"  # 404
 Remove-Variable auth, board
 ```
