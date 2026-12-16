@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { describeDue, formatDue, type Ddl, type Urgency } from "./ddl-time";
 import { useDoneIds } from "./use-done-ids";
 
@@ -12,9 +13,16 @@ const BADGE: Record<Urgency | "done", string> = {
   done: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300",
 };
 
-type ItemProps = { ddl: Ddl; dueMs: number; nowMs: number; done: boolean; onToggle: () => void };
+type ItemProps = {
+  ddl: Ddl;
+  dueMs: number;
+  nowMs: number;
+  done: boolean;
+  onToggle: () => void;
+  extra?: ReactNode; // 编辑模式下显示在条目底部的按钮或表单
+};
 
-function DdlItem({ ddl, dueMs, nowMs, done, onToggle }: ItemProps) {
+function DdlItem({ ddl, dueMs, nowMs, done, onToggle, extra }: ItemProps) {
   const { label, urgency } = describeDue(dueMs, nowMs);
   const highlight = urgency === "today" && !done;
   return (
@@ -46,15 +54,21 @@ function DdlItem({ ddl, dueMs, nowMs, done, onToggle }: ItemProps) {
           {ddl.content}
         </p>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">截止：{formatDue(dueMs)}</p>
+        {extra}
       </div>
     </li>
   );
 }
 
-type ListProps = { boardId: string; ddls: Ddl[]; nowMs: number };
+type ListProps = {
+  boardId: string;
+  ddls: Ddl[];
+  nowMs: number;
+  renderExtra?: (ddl: Ddl) => ReactNode; // 编辑模式下每条附加的内容
+};
 
 /** DDL 列表：按截止时间排序，未过期的在上面，过期的折叠在最下面 */
-export default function DdlList({ boardId, ddls, nowMs }: ListProps) {
+export default function DdlList({ boardId, ddls, nowMs, renderExtra }: ListProps) {
   const { doneIds, toggle } = useDoneIds(boardId);
 
   // 按时刻（毫秒）排序，不按字符串排，这样不同时区偏移也不会排错
@@ -75,6 +89,7 @@ export default function DdlList({ boardId, ddls, nowMs }: ListProps) {
       nowMs={nowMs}
       done={doneIds.has(x.ddl.id)}
       onToggle={() => toggle(x.ddl.id)}
+      extra={renderExtra?.(x.ddl)}
     />
   );
 
@@ -82,7 +97,7 @@ export default function DdlList({ boardId, ddls, nowMs }: ListProps) {
     return (
       <div className="rounded-xl border border-dashed border-zinc-300 p-8 text-center text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
         <p className="text-base">还没有 DDL</p>
-        <p className="mt-1 text-sm">有编辑码的同学可以添加第一条</p>
+        <p className="mt-1 text-sm">点右上角“编辑”，输入编辑码后就能添加第一条</p>
       </div>
     );
   }

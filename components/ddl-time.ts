@@ -47,3 +47,14 @@ export function describeDue(dueMs: number, nowMs: number): { label: string; urge
   if (days <= 3) return { label: `还剩 ${days} 天`, urgency: "soon" };
   return { label: `还剩 ${days} 天`, urgency: "later" };
 }
+
+/** 把截止时间拆成北京时间的日期和时分，给表单的日期、时间输入框用 */
+export function toBeijingParts(dueAt: string): { date: string; time: string } {
+  const iso = new Date(Date.parse(dueAt) + BEIJING_OFFSET).toISOString(); // 平移后读 UTC 就是北京时间
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+}
+
+/** 表单里的日期和时分（北京时间）拼成接口要的格式，例如 2026-12-20T23:59:00+08:00 */
+export function fromBeijingParts(date: string, time: string): string {
+  return `${date}T${time}:00+08:00`;
+}
