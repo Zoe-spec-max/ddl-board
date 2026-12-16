@@ -1,8 +1,8 @@
 import DdlList from "@/components/DdlList";
-import { loadBoard } from "@/components/fake-board";
+import { loadBoard } from "@/components/load-board";
 
 // 看板页：/b/{看板编号}
-// 现在用假数据，接口（GET /api/boards/{id}）做好后换成真实数据。
+// 数据来自 GET /api/boards/{id}（见 components/load-board.ts）。
 export default async function BoardPage({ params }: PageProps<"/b/[id]">) {
   const { id } = await params;
   const { board, nowMs } = await loadBoard(id);
@@ -14,7 +14,7 @@ export default async function BoardPage({ params }: PageProps<"/b/[id]">) {
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{board.name}</h1>
         <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">时间均为北京时间</p>
       </header>
-      <DdlList ddls={board.ddls} nowMs={nowMs} />
+      <DdlList boardId={board.id} ddls={board.ddls} nowMs={nowMs} />
     </main>
   );
 }
