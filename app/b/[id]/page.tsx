@@ -14,7 +14,7 @@ export default async function BoardPage({ params }: PageProps<"/b/[id]">) {
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{board.name}</h1>
         <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">时间均为北京时间</p>
       </header>
-      <DdlList ddls={board.ddls} nowMs={nowMs} />
+      <DdlList boardId={board.id} ddls={board.ddls} nowMs={nowMs} />
     </main>
   );
 }
