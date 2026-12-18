@@ -57,7 +57,8 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function useRecentBoards(): RecentBoard[] {
-  const raw = useSyncExternalStore(subscribe, readRaw, () => "[]");
-  return useMemo(() => parse(raw), [raw]);
+/** 返回本机记住的看板；在服务端（还读不到本机记录）时返回 null，避免先闪一下"还没有看板" */
+export function useRecentBoards(): RecentBoard[] | null {
+  const raw = useSyncExternalStore(subscribe, readRaw, () => null);
+  return useMemo(() => (raw === null ? null : parse(raw)), [raw]);
 }

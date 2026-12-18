@@ -10,17 +10,17 @@ export default function Home() {
       <div className="flex justify-end">
         <ThemeToggle />
       </div>
-      <div className="mt-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+      <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--blob1)] to-[var(--blob2)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">
         <CalendarIcon />
       </div>
-      <h1 className="mt-5 text-[28px] font-semibold tracking-tight">DDL 看板</h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <h1 className="mt-5 text-[30px] font-bold tracking-tight">DDL 看板</h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted">
         全班的作业和考试截止时间放在一处，一眼看出最近要交什么。
       </p>
       <div className="mt-8">
         <CreateBoardForm />
       </div>
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-500 dark:text-zinc-400">
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 px-1 text-xs text-faint">
         <span className="flex items-center gap-1.5">
           <LinkIcon /> 拿到链接就能看
         </span>
