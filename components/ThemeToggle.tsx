@@ -36,7 +36,7 @@ export default function ThemeToggle() {
       onClick={() => saveTheme(NEXT[choice])}
       aria-label={`显示模式：${LABEL[choice]}，点击切换`}
       title={`显示模式：${LABEL[choice]}`}
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-700 active:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:active:bg-zinc-800"
+      className="glass lit press flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground"
     >
       <Icon />
     </button>
