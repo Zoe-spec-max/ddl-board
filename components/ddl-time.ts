@@ -32,20 +32,38 @@ export function formatDue(dueMs: number): string {
 
 export type Urgency = "overdue" | "today" | "soon" | "later";
 
-/** 剩余时间的文字和紧急程度 */
+/** 右侧显示的剩余时间（尽量短）和紧急程度 */
 export function describeDue(dueMs: number, nowMs: number): { label: string; urgency: Urgency } {
   const days = calendarDaysLeft(dueMs, nowMs);
   if (dueMs < nowMs) {
-    if (days === 0) return { label: "今天已截止", urgency: "overdue" };
-    return { label: `已过期 ${-days} 天`, urgency: "overdue" };
+    return { label: days === 0 ? "今天已截止" : `过期 ${-days} 天`, urgency: "overdue" };
   }
   if (days === 0) {
     const hours = Math.floor((dueMs - nowMs) / HOUR);
-    return { label: hours >= 1 ? `今天截止 · 还剩 ${hours} 小时` : "今天截止 · 不到 1 小时", urgency: "today" };
+    return { label: hours >= 1 ? `${hours} 小时` : "不到 1 小时", urgency: "today" };
   }
-  if (days === 1) return { label: "明天截止", urgency: "soon" };
-  if (days <= 3) return { label: `还剩 ${days} 天`, urgency: "soon" };
-  return { label: `还剩 ${days} 天`, urgency: "later" };
+  if (days === 1) return { label: "明天", urgency: "soon" };
+  return { label: `${days} 天`, urgency: days <= 3 ? "soon" : "later" };
+}
+
+export type Group = "today" | "week" | "later" | "overdue";
+
+/** 列表分组：今天 / 这周（7 天内）/ 以后 / 已过期 */
+export function groupOf(dueMs: number, nowMs: number): Group {
+  if (dueMs < nowMs) return "overdue";
+  const days = calendarDaysLeft(dueMs, nowMs);
+  if (days === 0) return "today";
+  return days <= 6 ? "week" : "later";
+}
+
+/** 卡片上的短时间：今天只写时分，这周写"周四 23:59"，更远写"12月28日 23:59" */
+export function formatDueShort(dueMs: number, nowMs: number): string {
+  const d = new Date(dueMs + BEIJING_OFFSET);
+  const hm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  const days = calendarDaysLeft(dueMs, nowMs);
+  if (days === 0) return hm;
+  if (days >= 1 && days <= 6) return `周${WEEKDAYS[d.getUTCDay()]} ${hm}`;
+  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日 ${hm}`;
 }
 
 /** 把截止时间拆成北京时间的日期和时分，给表单的日期、时间输入框用 */
