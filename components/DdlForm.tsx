@@ -3,21 +3,24 @@
 import { useState, type FormEvent } from "react";
 import type { DdlInput } from "./api-client";
 import { fromBeijingParts, toBeijingParts, type Ddl } from "./ddl-time";
+import { card, inputBox, primaryBtn, secondaryBtn } from "./ui-styles";
 
 type Props = {
   initial?: Ddl; // 有值 = 修改，没有 = 新增
   submitLabel: string;
   onSubmit: (input: DdlInput) => Promise<void>;
   onCancel?: () => void;
+  inCard?: boolean; // 放在卡片里时不再画外框
 };
 
-const field =
-  "w-full min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 py-2.5 text-base outline-none focus:border-zinc-500 dark:border-zinc-700";
+const field = inputBox;
+
+const labelCls = "flex flex-col gap-1.5 text-sm text-zinc-600 dark:text-zinc-300";
 
 const len = (s: string) => [...s.trim()].length;
 
 /** 新增或修改一条 DDL 的表单。时间一律按北京时间填写。 */
-export default function DdlForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
+export default function DdlForm({ initial, submitLabel, onSubmit, onCancel, inCard = false }: Props) {
   const parts = initial ? toBeijingParts(initial.dueAt) : { date: "", time: "23:59" };
   const [course, setCourse] = useState(initial?.course ?? "");
   const [content, setContent] = useState(initial?.content ?? "");
@@ -52,23 +55,26 @@ export default function DdlForm({ initial, submitLabel, onSubmit, onCancel }: Pr
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-      <label className="flex flex-col gap-1 text-sm">
+    <form
+      onSubmit={submit}
+      className={`flex flex-col gap-4 ${inCard ? "" : `${card} p-5`}`}
+    >
+      <label className={labelCls}>
         课程
         <input aria-label="课程" value={course} onChange={(e) => setCourse(e.target.value)} placeholder="例如：高等数学" className={field} />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className={labelCls}>
         内容
         <input aria-label="内容" value={content} onChange={(e) => setContent(e.target.value)} placeholder="例如：第三章习题" className={field} />
       </label>
-      {/* 空间不够时（例如在列表条目里修改）日期和时间自动换成上下两行 */}
-      <div className="flex flex-wrap gap-3">
-        <label className="flex min-w-[10rem] flex-[3] flex-col gap-1 text-sm">
+      {/* 手机上日期和时间上下排，避免时间框太窄、分钟被截掉；宽屏再并排 */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[3fr_2fr]">
+        <label className={labelCls}>
           截止日期
           <input aria-label="截止日期" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} />
         </label>
-        <label className="flex min-w-[7rem] flex-[2] flex-col gap-1 text-sm">
-          时间
+        <label className={labelCls}>
+          截止时间
           <input aria-label="截止时间" type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
         </label>
       </div>
@@ -78,12 +84,12 @@ export default function DdlForm({ initial, submitLabel, onSubmit, onCancel }: Pr
         <button
           type="submit"
           disabled={busy}
-          className="flex-1 rounded-lg bg-zinc-900 px-4 py-2.5 text-base font-medium text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
+          className={`flex-1 ${primaryBtn}`}
         >
           {busy ? "正在保存…" : submitLabel}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-300 px-4 py-2.5 text-base dark:border-zinc-700">
+          <button type="button" onClick={onCancel} className={secondaryBtn}>
             取消
           </button>
         )}
