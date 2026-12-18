@@ -59,7 +59,7 @@ export default function CreateBoardForm() {
         <section>
           <h2 className="text-sm font-medium">分享链接（发给同学，拿到就能看）</h2>
           <div className="mt-2 flex items-center gap-2">
-            <code className="min-w-0 flex-1 break-all rounded-xl bg-white px-3 py-2.5 text-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+            <code className="glass min-w-0 flex-1 break-all rounded-2xl px-3 py-2.5 text-sm">
               {created.shareUrl}
             </code>
             <CopyButton text={created.shareUrl} />
@@ -69,12 +69,12 @@ export default function CreateBoardForm() {
         <section>
           <h2 className="text-sm font-medium">编辑码（有它才能增删改，别发到群里）</h2>
           <div className="mt-2 flex items-center gap-2">
-            <code className="min-w-0 flex-1 break-all rounded-xl bg-white px-3 py-2.5 font-mono text-sm tracking-wider ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+            <code className="glass min-w-0 flex-1 break-all rounded-2xl px-3 py-2.5 font-mono text-sm tracking-wider">
               {created.editCode}
             </code>
             <CopyButton text={created.editCode} />
           </div>
-          <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p className="mt-3 rounded-2xl bg-warn-soft px-4 py-3 text-sm leading-relaxed text-warn">
             编辑码<strong>只显示这一次</strong>，丢了无法找回。请现在复制保存到备忘录或收藏夹。
             {remember && "（这台设备已记住它，在这里改 DDL 不用再输入。）"}
           </p>
@@ -93,7 +93,7 @@ export default function CreateBoardForm() {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <label className="flex flex-col gap-2">
-        <span className="text-sm text-zinc-600 dark:text-zinc-300">班级名称</span>
+        <span className="px-1 text-sm text-muted">班级名称</span>
         <input
           aria-label="班级名称"
           value={name}
@@ -103,21 +103,21 @@ export default function CreateBoardForm() {
           autoComplete="off"
           className={`px-4 ${inputBox}`}
         />
-        {tooLong && <span className="text-sm text-red-600 dark:text-red-400">最多 {MAX_NAME} 个字</span>}
+        {tooLong && <span className="text-sm text-danger">最多 {MAX_NAME} 个字</span>}
       </label>
 
-      <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+      <label className="flex items-center gap-2 text-sm text-muted">
         <input
           type="checkbox"
           aria-label="在这台设备记住编辑码"
           checked={remember}
           onChange={(e) => setRemember(e.target.checked)}
-          className="h-4 w-4 shrink-0 accent-violet-600"
+          className="h-4 w-4 shrink-0 accent-[var(--accent)]"
         />
         在这台设备记住编辑码（公用电脑勿选）
       </label>
 
-      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
 
       <button
         type="submit"

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import GlassLight from "@/components/GlassLight";
 import { THEME_INIT_SCRIPT } from "@/components/theme";
 import "./globals.css";
 
@@ -11,8 +12,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#eef0f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#07070d" },
   ],
 };
 
@@ -23,7 +24,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* 背景光斑，玻璃卡片会透出它们的颜色 */}
+        <div className="bg-blobs" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <GlassLight />
+        {children}
+      </body>
     </html>
   );
 }

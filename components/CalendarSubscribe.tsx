@@ -17,27 +17,27 @@ export default function CalendarSubscribe({ boardId }: { boardId: string }) {
   const webcalUrl = httpsUrl.replace(/^https?:/, "webcal:");
 
   return (
-    <section className={`mt-10 p-5 ${card}`}>
+    <section className={`lit mt-10 p-5 ${card}`}>
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-accent">
           <CalendarIcon />
         </div>
         <div>
           <h2 className="text-[15px] font-semibold">订阅到手机日历</h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">看板有改动，日历会自动跟着变</p>
+          <p className="text-xs text-muted">看板有改动，日历会自动跟着变</p>
         </div>
       </div>
       <a
         href={webcalUrl || undefined}
-        className="mt-4 block rounded-xl border border-violet-200 bg-violet-50 py-3 text-center text-base font-medium text-violet-700 active:bg-violet-100 dark:border-violet-900 dark:bg-violet-950/50 dark:text-violet-300"
+        className="glass lit press mt-4 block rounded-full py-3 text-center text-base font-bold text-accent"
       >
         一键订阅（iPhone、Mac）
       </a>
-      <p className="mt-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      <p className="mt-4 text-xs leading-relaxed text-muted">
         安卓或电脑：复制下面的链接，在 Google 日历里选“添加日历 → 通过网址添加”。
       </p>
       <div className="mt-2 flex items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-xl bg-zinc-100 px-3 py-2.5 text-xs dark:bg-zinc-800">
+        <code className="glass min-w-0 flex-1 truncate rounded-2xl px-3 py-2.5 text-xs">
           {httpsUrl || path}
         </code>
         {httpsUrl && <CopyButton text={httpsUrl} label="复制链接" />}
