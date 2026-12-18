@@ -113,7 +113,7 @@ function BoardCard({ board, index }: { board: RecentBoard; index: number }) {
 
   return (
     <div
-      className={`${card} lit rise mb-3 break-inside-avoid transition-transform duration-200 [@media(hover:hover)]:hover:-translate-y-0.5 ${
+      className={`${card} rise mb-3 break-inside-avoid transition-transform duration-200 [@media(hover:hover)]:hover:-translate-y-0.5 ${
         leaving ? "leaving" : ""
       }`}
       style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}

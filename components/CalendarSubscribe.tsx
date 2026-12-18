@@ -17,7 +17,7 @@ export default function CalendarSubscribe({ boardId }: { boardId: string }) {
   const webcalUrl = httpsUrl.replace(/^https?:/, "webcal:");
 
   return (
-    <section className={`lit mt-10 p-5 ${card}`}>
+    <section className={`mt-8 p-5 ${card}`}>
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-accent">
           <CalendarIcon />
@@ -29,7 +29,7 @@ export default function CalendarSubscribe({ boardId }: { boardId: string }) {
       </div>
       <a
         href={webcalUrl || undefined}
-        className="glass lit press mt-4 block rounded-full py-3 text-center text-base font-bold text-accent"
+        className="lg lg-accent press mt-4 block rounded-full pt-3 pb-[13px] text-center text-base font-semibold"
       >
         一键订阅（iPhone、Mac）
       </a>
@@ -37,7 +37,7 @@ export default function CalendarSubscribe({ boardId }: { boardId: string }) {
         安卓或电脑：复制下面的链接，在 Google 日历里选“添加日历 → 通过网址添加”。
       </p>
       <div className="mt-2 flex items-center gap-2">
-        <code className="glass min-w-0 flex-1 truncate rounded-2xl px-3 py-2.5 text-xs">
+        <code className="min-w-0 flex-1 truncate rounded-2xl bg-glass-strong px-3 py-2.5 text-xs">
           {httpsUrl || path}
         </code>
         {httpsUrl && <CopyButton text={httpsUrl} label="复制链接" />}

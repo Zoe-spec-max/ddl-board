@@ -20,7 +20,7 @@ export default function CopyButton({ text, label = "复制" }: { text: string; l
     <button
       type="button"
       onClick={copy}
-      className="glass press shrink-0 rounded-full px-4 py-2.5 text-sm"
+      className="lg press shrink-0 rounded-full px-4 pt-2.5 pb-[11px] text-sm"
     >
       {state === "done" ? "已复制" : state === "failed" ? "请长按复制" : label}
     </button>
