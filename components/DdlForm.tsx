@@ -15,7 +15,7 @@ type Props = {
 
 const field = inputBox;
 
-const labelCls = "flex flex-col gap-1.5 text-sm text-zinc-600 dark:text-zinc-300";
+const labelCls = "flex flex-col gap-1.5 text-sm text-muted";
 
 const len = (s: string) => [...s.trim()].length;
 
@@ -78,8 +78,8 @@ export default function DdlForm({ initial, submitLabel, onSubmit, onCancel, inCa
           <input aria-label="截止时间" type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
         </label>
       </div>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">按北京时间填写</p>
-      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <p className="text-xs text-muted">按北京时间填写</p>
+      {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
         <button
           type="submit"

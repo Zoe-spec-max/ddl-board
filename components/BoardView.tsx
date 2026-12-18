@@ -17,8 +17,7 @@ import { useDoneIds } from "./use-done-ids";
 
 type Board = { id: string; name: string; ddls: Ddl[] };
 
-const smallBtn =
-  "rounded-lg border border-zinc-300 px-3.5 py-2 text-sm active:bg-zinc-100 dark:border-zinc-700 dark:active:bg-zinc-800";
+const smallBtn = "glass press rounded-full px-4 py-2 text-sm";
 
 /** 看板页的主体：平时只读；输入正确的编辑码后可以增删改 */
 export default function BoardView({ board, nowMs }: { board: Board; nowMs: number }) {
@@ -102,8 +101,8 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
     <>
       <header className="mb-8">
         <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="-ml-1 rounded-lg px-1 py-2 text-sm text-zinc-500 dark:text-zinc-400">
-            DDL 看板
+          <Link href="/" className="-ml-1 rounded-lg px-1 py-2 text-sm text-muted">
+            ‹ DDL 看板
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -119,12 +118,12 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
             )}
           </div>
         </div>
-        <h1 className="mt-4 break-words text-[26px] font-semibold leading-tight tracking-tight">{board.name}</h1>
+        <h1 className="mt-4 break-words text-[28px] font-bold leading-tight tracking-tight">{board.name}</h1>
         {board.ddls.length > 0 && (
-          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 text-sm text-muted">
             {todayCount > 0 && (
               <>
-                今天截止 <span className="font-semibold text-red-600 dark:text-red-400">{todayCount}</span> 项 ·{" "}
+                今天截止 <span className="font-bold text-danger">{todayCount}</span> 项 ·{" "}
               </>
             )}
             {todo > 0 ? `还有 ${todo} 项没完成` : "最近的都完成了"}
@@ -133,7 +132,7 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
       </header>
 
       {notice && (
-        <p role="status" className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
+        <p role="status" className="mb-6 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn">
           {notice}
         </p>
       )}
@@ -162,7 +161,7 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="w-full rounded-2xl border border-violet-200 bg-violet-50 py-3.5 text-base font-medium text-violet-700 active:bg-violet-100 dark:border-violet-900 dark:bg-violet-950/50 dark:text-violet-300 dark:active:bg-violet-950"
+              className="glass lit press w-full rounded-full py-3.5 text-base font-bold text-accent"
             >
               + 添加 DDL
             </button>
@@ -186,7 +185,7 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
           editCode
             ? (ddl) =>
                 editingId === ddl.id ? (
-                  <div className="mt-4 border-t border-zinc-200/70 pt-4 dark:border-zinc-800">
+                  <div className="mt-4 border-t border-edge pt-4">
                     <DdlForm
                       inCard
                       initial={ddl}
@@ -201,11 +200,11 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
                   </div>
                 ) : (
                   // 修改、删除靠右放并拉开距离，避免误点
-                  <div className="mt-4 flex justify-end gap-3 border-t border-zinc-200/70 pt-3 dark:border-zinc-800">
+                  <div className="mt-4 flex justify-end gap-3 border-t border-edge pt-3">
                     <button type="button" onClick={() => setEditingId(ddl.id)} className={smallBtn}>
                       修改
                     </button>
-                    <button type="button" onClick={() => remove(ddl)} className={`${smallBtn} text-red-600 dark:text-red-400`}>
+                    <button type="button" onClick={() => remove(ddl)} className={`${smallBtn} text-danger`}>
                       删除
                     </button>
                   </div>
@@ -216,7 +215,7 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
 
       <CalendarSubscribe boardId={board.id} />
 
-      <p className="mt-6 px-1 text-xs text-zinc-500 dark:text-zinc-400">打勾只保存在这台设备上 · 时间均为北京时间</p>
+      <p className="mt-6 px-1 text-xs text-faint">打勾只保存在这台设备上 · 时间均为北京时间</p>
 
       {editCode && (
         <DangerZone
@@ -271,7 +270,7 @@ function EditCodeGate({
 
   return (
     <form onSubmit={submit} className={`mb-8 flex flex-col gap-4 p-5 ${card}`}>
-      <label className="flex flex-col gap-1.5 text-sm text-zinc-600 dark:text-zinc-300">
+      <label className="flex flex-col gap-1.5 text-sm text-muted">
         编辑码
         <input
           aria-label="编辑码"
@@ -285,17 +284,17 @@ function EditCodeGate({
           className={`${inputBox} font-mono`}
         />
       </label>
-      <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+      <label className="flex items-center gap-2 text-sm text-muted">
         <input
           type="checkbox"
           aria-label="在这台设备记住编辑码"
           checked={remember}
           onChange={(e) => setRemember(e.target.checked)}
-          className="h-4 w-4 shrink-0 accent-violet-600"
+          className="h-4 w-4 shrink-0 accent-[var(--accent)]"
         />
         在这台设备记住编辑码（公用电脑勿选）
       </label>
-      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={!code.trim() || busy} className={`flex-1 ${primaryBtn}`}>
           {busy ? "正在验证…" : "进入编辑"}
@@ -358,21 +357,21 @@ function DangerZone({
   }
 
   return (
-    <section className="mt-14 flex flex-col items-start gap-5 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-      <button type="button" onClick={onForgetCode} className="py-1 text-sm text-zinc-600 underline dark:text-zinc-400">
+    <section className="mt-14 flex flex-col items-start gap-5 border-t border-edge pt-6">
+      <button type="button" onClick={onForgetCode} className="py-1 text-sm text-muted underline">
         在这台设备上忘记编辑码
       </button>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg border border-red-300 px-3.5 py-2 text-sm text-red-600 active:bg-red-50 dark:border-red-900 dark:text-red-400 dark:active:bg-red-950/40"
+        className="glass press rounded-full px-4 py-2 text-sm text-danger"
       >
         删除整个看板
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
           onClick={close}
           role="presentation"
         >
@@ -381,12 +380,12 @@ function DangerZone({
             aria-modal="true"
             aria-labelledby="delete-board-title"
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-sm p-5 ${card}`}
+            className={`rise w-full max-w-sm bg-[var(--glass-strong)] p-5 ${card}`}
           >
             <h2 id="delete-board-title" className="text-lg font-semibold">
               删除整个看板？
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+            <p className="mt-2 text-sm leading-relaxed text-muted">
               将删除看板和里面的全部 {board.ddls.length} 条 DDL，<strong>无法恢复</strong>。请输入班级名“
               <span className="font-semibold">{board.name}</span>”确认。
             </p>
@@ -398,13 +397,13 @@ function DangerZone({
               autoFocus
               className={`mt-4 ${inputBox}`}
             />
-            {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p className="mt-2 text-sm text-danger">{error}</p>}
             <div className="mt-4 flex gap-2">
               <button
                 type="button"
                 onClick={confirmDelete}
                 disabled={!matches || busy}
-                className="flex-1 rounded-xl bg-red-600 px-4 py-3 text-base font-medium text-white active:bg-red-700 disabled:bg-zinc-200 disabled:text-zinc-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500"
+                className="press flex-1 rounded-full bg-[var(--red)] px-5 py-3 text-base font-semibold text-white disabled:bg-[var(--glass-strong)] disabled:text-faint"
               >
                 {busy ? "正在删除…" : "永久删除"}
               </button>
