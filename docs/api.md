@@ -116,7 +116,7 @@
 
 错误为 400 INVALID_INPUT（编号格式错误）、401 INVALID_EDIT_CODE、404 BOARD_NOT_FOUND 或 DDL_NOT_FOUND。重复删除返回 404 DDL_NOT_FOUND。
 
-## 7. 订阅日历（后续实现）
+## 7. 订阅日历
 
 **GET /api/boards/{id}/calendar.ics** · 无需编辑码，无请求体。校验看板编号。
 
@@ -127,6 +127,8 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//DDL Board//Class Deadlines//ZH
 X-WR-CALNAME:示例班级
+X-PUBLISHED-TTL:PT1H
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
 BEGIN:VEVENT
 UID:b7Qp3xN9Ks.d9Km2s@ddl-board
 DTSTAMP:20261216T080000Z
@@ -138,7 +140,7 @@ END:VEVENT
 END:VCALENDAR
 ```
 
-在 VCALENDAR 中用 `X-WR-CALNAME` 指定看板名（`name`），供支持该扩展的客户端显示。每次返回全量日历，每条 DDL 对应一个 VEVENT。空看板保留 VCALENDAR 外层及版本和产品标识。按 [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545) 生成，使用 CRLF 换行、按字节折行，对文本中的反斜杠、逗号、分号和换行做转义。
+在 VCALENDAR 中用 `X-WR-CALNAME` 指定看板名（`name`），供支持该扩展的客户端显示。每次返回全量日历，每条 DDL 对应一个 VEVENT。空看板保留 VCALENDAR 外层及版本和产品标识。按 [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545) 生成，使用 CRLF 换行、每行最多 75 个 UTF-8 字节（含续行开头的一个空格，不含 CRLF），折行时保留完整字符，对文本中的反斜杠、逗号、分号和换行做转义。
 
 | VEVENT 属性 | 来源 |
 | --- | --- |
@@ -148,9 +150,9 @@ END:VCALENDAR
 | DESCRIPTION | `content` |
 | DTSTAMP、LAST-MODIFIED | `updated_at` 转成 UTC。创建时取创建时间，修改时更新，重复拉取不改变 |
 
-周四用安卓手机实测日历订阅。如果瞬时事件不显示，再改为 `DTSTART` 取截止前 30 分钟、`DTEND` 取截止时间。
+待用安卓手机实测日历订阅。如果瞬时事件不显示，再改为 `DTSTART` 取截止前 30 分钟、`DTEND` 取截止时间。
 
-修改后在同一订阅地址返回相同 UID 和更新后的时间及内容，删除后从全量日历移除。客户端按自己的刷新周期同步，单次导入文件不会自动刷新。
+修改后在同一订阅地址返回相同 UID 和更新后的时间及内容，删除后从全量日历移除。`X-PUBLISHED-TTL` 和 `REFRESH-INTERVAL` 建议每小时刷新，实际周期由客户端决定，单次导入文件不会自动刷新。
 
 错误为 400 INVALID_INPUT（编号格式错误）、404 BOARD_NOT_FOUND，均返回 JSON。
 
@@ -166,7 +168,7 @@ END:VCALENDAR
 | 401 | INVALID_EDIT_CODE | 编辑码缺失或无效 |
 | 404 | BOARD_NOT_FOUND | 看板不存在或已删除 |
 
-删除后，`GET /api/boards/{id}` 和重复删除均返回 404。第 7 节日历接口上线后，`GET /api/boards/{id}/calendar.ics` 也须对已删除的看板返回 404。
+删除后，`GET /api/boards/{id}` 和重复删除均返回 404。`GET /api/boards/{id}/calendar.ics` 也对已删除的看板返回 404。
 
 仅对本地临时看板运行，替换下列占位符。
 
@@ -186,6 +188,8 @@ CREATE INDEX idx_ddls_board_due ON ddls(board_id, due_at);
 
 ## 本地自测
 
+使用 Node.js 24 运行 `node --test app/api/_lib/calendar.test.mjs` 可单独验证日历格式。
+
 在 api 工作树的实际目录中运行（Windows 下请避开目录联接，以免 Turbopack 拼错路径），先执行 `npx wrangler d1 migrations apply ddl-board --local`，再运行 `npm run dev`。另开 PowerShell 7 窗口，按终端显示的端口调整下方地址。示例中的 `$board.editCode` 代指本次创建返回的编辑码，不要把实际值写进文档或日志。
 
 ```powershell
@@ -202,10 +206,13 @@ curl.exe -i -H $auth -H $json -d $bad "$url/ddls"  # 400
 $data = '{"course":"数学","content":"习题","dueAt":"2026-12-20T15:59:00+00:00"}'
 $ddl = curl.exe -sS -H $auth -H $json -d $data "$url/ddls" | ConvertFrom-Json
 $item = "$url/ddls/$($ddl.id)"
+curl.exe -i "$url/calendar.ics"  # 200，DTSTART:20261220T155900Z
+curl.exe -fsS "$url/calendar.ics" -o "$env:TEMP/ddl-$($board.id).ics"
 curl.exe -i "$url"  # 200，截止时间应为 2026-12-20T23:59:00+08:00
 curl.exe -i -X PATCH -H $auth -H $json -d '{"content":"第三章习题"}' "$item"  # 200
 curl.exe -i -X DELETE -H $auth "$item"  # 204
 curl.exe -i "$url"  # 200，ddls 应为空数组
+curl.exe -i "$url/calendar.ics"  # 200，有 VCALENDAR、无 VEVENT
 # 重新添加一条 DDL，验证非空看板也能删除。仅使用本轮新建的本地看板。
 curl.exe -i -H $auth -H $json -d $data "$url/ddls"  # 201
 curl.exe -i -X DELETE -H 'X-Edit-Code: <wrong-code>' "$url"  # 401
@@ -213,5 +220,6 @@ curl.exe -i "$url"  # 200，条目仍在
 curl.exe -i -X DELETE -H $auth "$url"  # 204，不可恢复
 curl.exe -i "$url"  # 404
 curl.exe -i -X DELETE -H $auth "$url"  # 404
+curl.exe -i "$url/calendar.ics"  # 404，JSON 错误 BOARD_NOT_FOUND
 Remove-Variable auth, board
 ```
