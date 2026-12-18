@@ -97,3 +97,9 @@ export const BellIcon = ({ className = "h-4 w-4" }: P) => (
     <path d="M10 20a2 2 0 0 0 4 0" />
   </svg>
 );
+
+export const ChevronLeftIcon = ({ className = "h-4 w-4" }: P) => (
+  <svg {...base} className={className}>
+    <path d="m15 6-6 6 6 6" />
+  </svg>
+);

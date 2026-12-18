@@ -31,7 +31,7 @@ function DdlCard({ ddl, dueMs, nowMs, done, onToggle, extra }: ItemProps) {
   const today = urgency === "today" && !done;
   return (
     <li
-      className={`glass lit rounded-[22px] px-4 py-[15px] ${
+      className={`glass rounded-[20px] px-4 py-[14px] ${
         today ? "border-[color:var(--red-soft)] bg-[linear-gradient(var(--red-soft),var(--red-soft))]" : ""
       }`}
     >
@@ -57,7 +57,7 @@ function DdlCard({ ddl, dueMs, nowMs, done, onToggle, extra }: ItemProps) {
           </span>
         </label>
         <div className="min-w-0 flex-1">
-          <p className={`break-words text-[15px] font-semibold leading-snug ${done ? "line-through opacity-50" : ""}`}>
+          <p className={`break-words text-[15px] font-medium leading-snug transition-opacity ${done ? "opacity-[.44]" : ""}`}>
             {ddl.content}
           </p>
           <p className="mt-1 text-xs text-muted" title={formatDue(dueMs)}>

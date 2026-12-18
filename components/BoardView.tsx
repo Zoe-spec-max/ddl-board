@@ -9,7 +9,7 @@ import DdlForm from "./DdlForm";
 import DdlList, { sortAndGroup } from "./DdlList";
 import type { Ddl } from "./ddl-time";
 import { forgetEditCode, loadEditCode, saveEditCode } from "./edit-code-store";
-import { PencilIcon } from "./icons";
+import { ChevronLeftIcon, PencilIcon } from "./icons";
 import { forgetBoard, rememberBoard } from "./recent-boards";
 import ThemeToggle from "./ThemeToggle";
 import { card, inputBox, pillBtn, primaryBtn, secondaryBtn } from "./ui-styles";
@@ -17,7 +17,7 @@ import { useDoneIds } from "./use-done-ids";
 
 type Board = { id: string; name: string; ddls: Ddl[] };
 
-const smallBtn = "glass press rounded-full px-4 py-2 text-sm";
+const smallBtn = "lg press rounded-full px-4 pt-2 pb-[9px] text-sm";
 
 /** 看板页的主体：平时只读；输入正确的编辑码后可以增删改 */
 export default function BoardView({ board, nowMs }: { board: Board; nowMs: number }) {
@@ -101,8 +101,10 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
     <>
       <header className="mb-8">
         <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="-ml-1 rounded-lg px-1 py-2 text-sm text-muted">
-            ‹ DDL 看板
+          {/* 返回首页：表镜液态玻璃胶囊（带图标的一侧收紧一点，视觉更平衡） */}
+          <Link href="/" className={`${pillBtn} !pl-2.5`}>
+            <ChevronLeftIcon />
+            DDL 看板
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -161,7 +163,7 @@ export default function BoardView({ board, nowMs }: { board: Board; nowMs: numbe
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="glass lit press w-full rounded-full py-3.5 text-base font-bold text-accent"
+              className="lg lg-accent press w-full rounded-full pt-3.5 pb-[15px] text-base font-semibold"
             >
               + 添加 DDL
             </button>
@@ -364,7 +366,7 @@ function DangerZone({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="glass press rounded-full px-4 py-2 text-sm text-danger"
+        className="lg press rounded-full px-4 pt-2 pb-[9px] text-sm !text-danger"
       >
         删除整个看板
       </button>
@@ -380,7 +382,7 @@ function DangerZone({
             aria-modal="true"
             aria-labelledby="delete-board-title"
             onClick={(e) => e.stopPropagation()}
-            className={`rise w-full max-w-sm bg-[var(--glass-strong)] p-5 ${card}`}
+            className="frost rise w-full max-w-sm rounded-[24px] p-6"
           >
             <h2 id="delete-board-title" className="text-lg font-semibold">
               删除整个看板？

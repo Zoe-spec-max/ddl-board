@@ -10,7 +10,7 @@ export default function Home() {
       <div className="flex justify-end">
         <ThemeToggle />
       </div>
-      <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--blob1)] to-[var(--blob2)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">
+      <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4da3ff] to-[#34c3b5] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">
         <CalendarIcon />
       </div>
       <h1 className="mt-5 text-[30px] font-bold tracking-tight">DDL 看板</h1>
